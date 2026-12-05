@@ -24,13 +24,15 @@ public class GameOverController : MonoBehaviour
     [SerializeField] private TMP_Text _finalScoreText;
     [Header("Oyun Bittiğinde Kapatılacak Sistemler")]
     [SerializeField] private TriangleDrawController _drawController;
+    [SerializeField] private TriangleWipeTransition _wipeTransition;
+    [SerializeField] private GameObject _gameOverContentPanel;
+    [SerializeField] private float _delayBeforeWipe = 0.25f;
 
     private Coroutine _animCoroutine;
     private int _currentScore;
     private void Awake()
     {
-        ApplyThreeColorPalette();
-        HideInstant();
+        //HideInstant();
     }
 
     private void OnEnable()
@@ -52,6 +54,7 @@ public class GameOverController : MonoBehaviour
 
     public void ApplyThreeColorPalette()
     {
+        return;
         if (_panelBackgroundImage != null)
         {
             Color bg = _color1_Background;
@@ -82,7 +85,7 @@ public class GameOverController : MonoBehaviour
         Time.timeScale = 0f;
 
         if (_animCoroutine != null) StopCoroutine(_animCoroutine);
-        _animCoroutine = StartCoroutine(ShowPanelRoutine());
+        _animCoroutine = StartCoroutine(GameOverSequence());
     }
 
     public void OnRetryButtonClicked()
@@ -140,5 +143,15 @@ public class GameOverController : MonoBehaviour
     private void HandleScoreUpdated(int newScore)
     {
         _currentScore = newScore;
+    }
+    private IEnumerator GameOverSequence()
+    {
+        yield return new WaitForSecondsRealtime(_delayBeforeWipe);
+
+        _wipeTransition.PlayCloseWipe(() =>
+        {
+            if (_gameOverContentPanel != null)
+                _gameOverContentPanel.SetActive(true);
+        });
     }
 }

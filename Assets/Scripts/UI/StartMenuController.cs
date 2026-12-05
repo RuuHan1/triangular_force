@@ -40,7 +40,7 @@ public class StartMenuController : MonoBehaviour
             SkipMenuOnNextLoad = false;
             _menuCanvasGroup.gameObject.SetActive(false);
             SetGameplayActive(true);
-            //GameSounds.PlayMusic(MusicType.Gameplay);
+            GameSounds.PlayMusic(MusicType.Gameplay);
             return;
         }
 
@@ -57,6 +57,7 @@ public class StartMenuController : MonoBehaviour
 
     public void ApplyThreeColorPalette()
     {
+        return;
         if (_panelBackgroundImage != null)
         {
             // Arka plan hafif yarı saydam kalsın istersen alfa değerini koru
@@ -81,7 +82,7 @@ public class StartMenuController : MonoBehaviour
     public void OnPlayButtonClicked()
     {
         GameSounds.Play(SfxType.ButtonClick);
-        //GameSounds.PlayMusic(MusicType.Gameplay);
+        GameSounds.PlayMusic(MusicType.Gameplay);
         if (_animCoroutine != null) StopCoroutine(_animCoroutine);
         _animCoroutine = StartCoroutine(AnimateMenuRoutine(show: false));
     }

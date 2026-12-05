@@ -1,5 +1,35 @@
+using System;
 using TMPro;
 using UnityEngine;
+
+[Serializable]
+public struct TriangleZone
+{
+    public Vector2 p1;
+    public Vector2 p2;
+    public Vector2 p3;
+
+    public Vector2 GetRandomPoint()
+    {
+        float r1 = UnityEngine.Random.value;
+        float r2 = UnityEngine.Random.value;
+
+        if (r1 + r2 > 1f)
+        {
+            r1 = 1f - r1;
+            r2 = 1f - r2;
+        }
+
+        return p1 + r1 * (p2 - p1) + r2 * (p3 - p1);
+    }
+
+    public void DrawGizmo()
+    {
+        Gizmos.DrawLine(p1, p2);
+        Gizmos.DrawLine(p2, p3);
+        Gizmos.DrawLine(p3, p1);
+    }
+}
 
 public class FeedbackManager : MonoBehaviour
 {
@@ -19,19 +49,37 @@ public class FeedbackManager : MonoBehaviour
     [SerializeField] private float _comboFontSize = 10f;
 
     [Header("Sağ & Sol Kombo Çıkış Bölgeleri")]
-    [SerializeField] private Vector2 _leftComboMin = new Vector2(-4.5f, -2.5f);
-    [SerializeField] private Vector2 _leftComboMax = new Vector2(-2.2f, 2.5f);
-    [SerializeField] private Vector2 _rightComboMin = new Vector2(2.2f, -2.5f);
-    [SerializeField] private Vector2 _rightComboMax = new Vector2(4.5f, 2.5f);
+    [SerializeField]
+    private TriangleZone _leftComboZone = new TriangleZone
+    {
+        p1 = new Vector2(-4.2f, -3.5f),
+        p2 = new Vector2(-1.5f, -3.5f),
+        p3 = new Vector2(-4.2f, 2.0f)
+    };
+
+    [SerializeField]
+    private TriangleZone _rightComboZone = new TriangleZone
+    {
+        p1 = new Vector2(4.2f, -3.5f),
+        p2 = new Vector2(1.5f, -3.5f),
+        p3 = new Vector2(4.2f, 2.0f)
+    };
 
     private void Awake()
     {
-       
+        Instance = this;
+
         if (_baseScoreText != null)
         {
             _baseScoreText.color = _color2_Primary;
             _baseScoreText.text = "0";
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnEnable()
@@ -52,15 +100,15 @@ public class FeedbackManager : MonoBehaviour
     {
         if (_worldFloatingTextPrefab == null) return;
 
-        // Kombo 2x ve üzeriyse sağ/sol boşlukta büyük fontla çıkar
+        // Kombo 2x ve üzeriyse sağ/sol üçgen boşlukta büyük fontla çıkar
         if (comboCount >= 2)
         {
-            bool spawnRight = Random.value > 0.5f;
-            Vector2 min = spawnRight ? _rightComboMin : _leftComboMin;
-            Vector2 max = spawnRight ? _rightComboMax : _leftComboMax;
+            bool spawnRight = UnityEngine.Random.value > 0.5f;
+            Vector2 comboPos = spawnRight
+                ? _rightComboZone.GetRandomPoint()
+                : _leftComboZone.GetRandomPoint();
 
-            Vector2 comboPos = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
-            float randomTilt = Random.Range(-15f, 15f);
+            float randomTilt = UnityEngine.Random.Range(-15f, 15f);
 
             FloatingText comboPopup = Instantiate(_worldFloatingTextPrefab, comboPos, Quaternion.Euler(0f, 0f, randomTilt));
             comboPopup.Setup($"{comboCount}x", _color3_Accent, _comboFontSize, duration: 0.9f, floatSpeed: 0.5f, moveDirection: Vector2.up);
@@ -71,7 +119,7 @@ public class FeedbackManager : MonoBehaviour
     {
         if (_worldFloatingTextPrefab == null) return;
 
-        Vector2 offsetPos = enemyPos + new Vector2(Random.Range(-0.2f, 0.2f), 0.2f);
+        Vector2 offsetPos = enemyPos + new Vector2(UnityEngine.Random.Range(-0.2f, 0.2f), 0.2f);
         FloatingText dmgPopup = Instantiate(_worldFloatingTextPrefab, offsetPos, Quaternion.identity);
         dmgPopup.Setup($"-{Mathf.RoundToInt(damage)}", _color2_Primary, _damageFontSize, duration: 0.55f, floatSpeed: 1.3f, moveDirection: Vector2.up);
     }
@@ -80,7 +128,7 @@ public class FeedbackManager : MonoBehaviour
     {
         if (Instance == null || Instance._worldFloatingTextPrefab == null) return;
 
-        float dirX = Random.value > 0.5f ? 0.5f : -0.5f;
+        float dirX = UnityEngine.Random.value > 0.5f ? 0.5f : -0.5f;
         Vector2 scoreDir = new Vector2(dirX, 1f);
         Vector2 offsetPos = enemyPos + new Vector2(0f, 0.35f);
 
@@ -99,14 +147,7 @@ public class FeedbackManager : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.green;
-        DrawRectGizmo(_leftComboMin, _leftComboMax);
-        DrawRectGizmo(_rightComboMin, _rightComboMax);
-    }
-
-    private void DrawRectGizmo(Vector2 min, Vector2 max)
-    {
-        Vector3 center = (min + max) * 0.5f;
-        Vector3 size = new Vector3(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y), 0f);
-        Gizmos.DrawWireCube(center, size);
+        _leftComboZone.DrawGizmo();
+        _rightComboZone.DrawGizmo();
     }
 }

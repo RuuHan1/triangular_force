@@ -20,6 +20,7 @@ public class PaletteBinding : MonoBehaviour
 
     public void ApplyColor()
     {
+        return;
         if (_palette == null) return;
 
         Color targetColor = _palette.GetColor(_colorSlot);

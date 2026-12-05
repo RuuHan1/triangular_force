@@ -77,8 +77,8 @@ SpriteRenderer:
   m_SortingLayerID: 174561803
   m_SortingLayer: 3
   m_SortingOrder: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 0.30546358, g: 0.8509804, b: 0.12549017, a: 1}
+  m_Sprite: {fileID: 6134604140485010174, guid: 7456b0bd5a5c79d4aa92b56db2228e53, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -103,3 +103,6 @@ MonoBehaviour:
   _maxHealth: 40
   _moveSpeed: 1.4
   _scoreValue: 10
+  _spriteRenderer: {fileID: 0}
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
+  _flashDuration: 0.08
